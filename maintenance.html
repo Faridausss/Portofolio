@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Farid — Under Maintenance</title>
+  <meta name="description" content="Farid's portfolio is currently undergoing maintenance and upgrades. Back online soon." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0e11'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%234f8ef7' stroke-width='2.5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23f0f2f5' font-family='sans-serif' font-weight='800' font-size='34'%3EF%3C/text%3E%3C/svg%3E" />
+
+  <!-- Google Fonts (same as main portfolio) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome (same as main portfolio) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <style>
+    /* ================================================
+       DESIGN TOKENS (Synced with main portfolio)
+    ================================================ */
+    :root {
+      --bg-primary:      #0d0e11;
+      --bg-secondary:    #13151a;
+      --bg-panel:        #181b22;
+      --bg-card:         #1c1f28;
+      --border-subtle:   rgba(255, 255, 255, 0.07);
+      --border-accent:   rgba(255, 255, 255, 0.13);
+
+      --text-primary:    #f0f2f5;
+      --text-secondary:  #8b9099;
+      --text-muted:      #555b66;
+      --text-inverse:    #0d0e11;
+
+      --accent:          #4f8ef7;
+      --accent-dim:      rgba(79, 142, 247, 0.12);
+      --accent-glow:     rgba(79, 142, 247, 0.25);
+      --accent-hover:    #6fa3ff;
+
+      --status-live:     #34d399;
+      --status-amber:    #fbbf24;
+
+      --radius-sm:       6px;
+      --radius-md:       12px;
+      --radius-lg:       20px;
+      --radius-xl:       24px;
+
+      --shadow-card:     0 8px 40px rgba(0, 0, 0, 0.45);
+      --ease-out:        cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-fast: 0.18s ease;
+      --transition-mid:  0.32s ease;
+    }
+
+    [data-theme="light"] {
+      --bg-primary:      #f5f6f8;
+      --bg-secondary:    #eceef2;
+      --bg-panel:        #ffffff;
+      --bg-card:         #ffffff;
+      --border-subtle:   rgba(0, 0, 0, 0.08);
+      --border-accent:   rgba(0, 0, 0, 0.14);
+
+      --text-primary:    #111318;
+      --text-secondary:  #5a6070;
+      --text-muted:      #8c93a3;
+      --text-inverse:    #f0f2f5;
+
+      --accent:          #3b7de8;
+      --accent-dim:      rgba(59, 125, 232, 0.10);
+      --accent-glow:     rgba(59, 125, 232, 0.20);
+      --accent-hover:    #2a65c7;
+
+      --status-live:     #10b981;
+      --status-amber:    #d97706;
+
+      --shadow-card:     0 8px 32px rgba(0, 0, 0, 0.08);
+    }
+
+    /* ================================================
+       RESET & BASE
+    ================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background-color var(--transition-mid), color var(--transition-mid);
+    }
+
+    ::selection {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* ================================================
+       BACKGROUND DECORATIONS
+    ================================================ */
+    .bg-decoration {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 10%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 10%, transparent 80%);
+      opacity: 0.45;
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.28;
+      animation: orbFloat 14s ease-in-out infinite alternate;
+    }
+
+    [data-theme="light"] .bg-orb {
+      opacity: 0.16;
+    }
+
+    .bg-orb-1 {
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+      top: -180px;
+      right: -120px;
+    }
+
+    .bg-orb-2 {
+      width: 440px;
+      height: 440px;
+      background: radial-gradient(circle, #6366f1 0%, transparent 70%);
+      bottom: -160px;
+      left: -120px;
+      animation-delay: -6s;
+    }
+
+    .bg-rings {
+      position: absolute;
+      top: -120px;
+      right: -140px;
+      width: 680px;
+      height: 680px;
+      opacity: 0.05;
+    }
+
+    [data-theme="light"] .bg-rings {
+      opacity: 0.08;
+    }
+
+    [data-theme="light"] .bg-rings circle,
+    [data-theme="light"] .bg-rings line {
+      stroke: #111318;
+    }
+
+    @keyframes orbFloat {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-24px, 28px, 0) scale(1.06); }
+    }
+
+    /* ================================================
+       TOP BAR
+    ================================================ */
+    .topbar {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-accent);
+      display: grid;
+      place-items: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .brand-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Language switcher */
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-accent);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    .lang-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Theme toggle */
+    .theme-toggle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-accent);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* ================================================
+       MAIN CONTENT
+    ================================================ */
+    main {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px 36px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 880px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* Entrance animation */
+    .anim {
+      opacity: 0;
+      transform: translateY(18px);
+      animation: fadeUp 0.7s var(--ease-out) forwards;
+      animation-delay: var(--d, 0ms);
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Status Pill */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(79, 142, 247, 0.28);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 24px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 0 var(--accent-glow);
+      animation: pulseDot 2s ease-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%   { box-shadow: 0 0 0 0 rgba(79, 142, 247, 0.65); }
+      70%  { box-shadow: 0 0 0 9px rgba(79, 142, 247, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(79, 142, 247, 0); }
+    }
+
+    /* Headline */
+    .headline {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(2.15rem, 6vw, 3.85rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      margin-bottom: 18px;
+    }
+
+    .headline .accent-word {
+      color: var(--accent);
+    }
+
+    .subtitle {
+      font-size: clamp(0.95rem, 1.8vw, 1.06rem);
+      color: var(--text-secondary);
+      max-width: 580px;
+      line-height: 1.7;
+      margin-bottom: 36px;
+    }
+
+    /* ================================================
+       MAINTENANCE MONITOR PANEL
+    ================================================ */
+    .monitor-card {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      text-align: left;
+      transition: background-color var(--transition-mid), border-color var(--transition-mid);
+    }
+
+    .monitor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 22px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .monitor-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .monitor-leds {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .monitor-leds span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-accent);
+    }
+
+    .monitor-leds span:first-child {
+      background: var(--accent);
+    }
+
+    .monitor-spec {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .monitor-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--status-live);
+      font-weight: 600;
+    }
+
+    .monitor-state i {
+      font-size: 0.72rem;
+      animation: spinSlow 4s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Progress Bar Area */
+    .progress-section {
+      padding: 22px 24px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .progress-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-title i {
+      color: var(--accent);
+    }
+
+    .progress-stage {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .progress-track {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      position: relative;
+      width: 68%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent) 0%, #7cb0ff 100%);
+      overflow: hidden;
+      animation: progressGrow 1.2s var(--ease-out) forwards;
+      transform-origin: left;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.45) 50%,
+        transparent 100%
+      );
+      transform: translateX(-100%);
+      animation: shimmer 2.2s ease-in-out infinite;
+    }
+
+    @keyframes progressGrow {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+
+    @keyframes shimmer {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(200%); }
+    }
+
+    /* ================================================
+       UPGRADE ITEMS GRID
+    ================================================ */
+    .upgrade-section {
+      padding: 22px 24px 24px;
+    }
+
+    .upgrade-heading {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .upgrade-heading::before {
+      content: '';
+      width: 18px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .upgrade-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .upgrade-item {
+      position: relative;
+      padding: 18px 18px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      transition: border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .upgrade-item::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        220px circle at var(--mx, 50%) var(--my, 50%),
+        var(--accent-dim),
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .upgrade-item:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+    }
+
+    .upgrade-item:hover::before {
+      opacity: 1;
+    }
+
+    .upgrade-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .upgrade-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(79, 142, 247, 0.2);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+    }
+
+    .upgrade-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .upgrade-tag--active {
+      color: var(--accent);
+      border-color: rgba(79, 142, 247, 0.3);
+      background: var(--accent-dim);
+    }
+
+    .upgrade-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .upgrade-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* ================================================
+       FOOTER
+    ================================================ */
+    footer {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 24px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .footer-id {
+      color: var(--accent);
+    }
+
+    /* ================================================
+       RESPONSIVE
+    ================================================ */
+    @media (max-width: 780px) {
+      .upgrade-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .monitor-header {
+        padding: 12px 16px;
+      }
+
+      .progress-section,
+      .upgrade-section {
+        padding: 18px 16px;
+      }
+
+      footer {
+        justify-content: center;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .topbar {
+        padding: 18px 18px 0;
+      }
+
+      main {
+        padding: 28px 18px 24px;
+      }
+
+      .status-pill {
+        font-size: 0.65rem;
+        padding: 6px 13px;
+        margin-bottom: 18px;
+      }
+
+      .subtitle {
+        margin-bottom: 26px;
+      }
+    }
+
+    /* ================================================
+       REDUCED MOTION
+    ================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      .anim,
+      .bg-orb,
+      .status-dot,
+      .monitor-state i,
+      .progress-fill,
+      .progress-fill::after {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Decorations -->
+  <div class="bg-decoration" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <svg class="bg-rings" viewBox="0 0 700 700" fill="none">
+      <circle cx="350" cy="350" r="349.5" stroke="white" stroke-width="0.6" />
+      <circle cx="350" cy="350" r="249.5" stroke="white" stroke-width="0.6" />
+      <circle cx="350" cy="350" r="149.5" stroke="white" stroke-width="0.6" />
+      <line x1="0" y1="350" x2="700" y2="350" stroke="white" stroke-width="0.6" />
+      <line x1="350" y1="0" x2="350" y2="700" stroke="white" stroke-width="0.6" />
+    </svg>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand" aria-label="Farid Portfolio">
+      <div class="brand-mark" aria-hidden="true">F</div>
+      <span class="brand-name">Farid</span>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="lang-toggle" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">ID</button>
+      </div>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to light mode" title="Switch theme">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <div class="shell">
+      <!-- Status Badge -->
+      <div class="status-pill anim" style="--d: 40ms;">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span data-i18n="badge">UNDER MAINTENANCE · UPGRADING</span>
+      </div>
+
+      <!-- Headline -->
+      <h1 class="headline anim" style="--d: 110ms;">
+        <span data-i18n="headlineLine1">UPGRADING TO</span><br />
+        <span class="accent-word" data-i18n="headlineLine2">SOMETHING BETTER</span>
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="subtitle anim" style="--d: 180ms;" data-i18n="subtitle">
+        My portfolio is currently undergoing maintenance and an upgrade to bring a cleaner design, updated projects, and better performance. Thank you for stopping by — I'll be back online soon.
+      </p>
+
+      <!-- Monitor Card -->
+      <section class="monitor-card anim" style="--d: 250ms;" aria-label="Maintenance progress">
+        <div class="monitor-header">
+          <div class="monitor-header-left">
+            <div class="monitor-leds" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="monitor-spec">PORTFOLIO // V2026_UPGRADE</span>
+          </div>
+          <div class="monitor-state">
+            <i class="fa-solid fa-gear" aria-hidden="true"></i>
+            <span data-i18n="state">IN PROGRESS</span>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-section">
+          <div class="progress-meta">
+            <div class="progress-title">
+              <i class="fa-solid fa-terminal" aria-hidden="true"></i>
+              <span data-i18n="progressLabel">Building next release...</span>
+            </div>
+            <div class="progress-stage" data-i18n="progressStage">UPGRADING</div>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="Upgrade progress" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- What's Being Upgraded -->
+        <div class="upgrade-section">
+          <div class="upgrade-heading" data-i18n="upgradeHeading">What's Being Upgraded</div>
+
+          <div class="upgrade-grid">
+            <!-- Item 1 -->
+            <article class="upgrade-item">
+              <div class="upgrade-item-top">
+                <div class="upgrade-icon" aria-hidden="true">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <span class="upgrade-tag upgrade-tag--active" data-i18n="tagActive">ACTIVE</span>
+              </div>
+              <h2 class="upgrade-title" data-i18n="item1Title">UI/UX &amp; Visual Refresh</h2>
+              <p class="upgrade-desc" data-i18n="item1Desc">
+                Refining layout hierarchy, typography, and smooth motion interactions across devices.
+              </p>
+            </article>
+
+            <!-- Item 2 -->
+            <article class="upgrade-item">
+              <div class="upgrade-item-top">
+                <div class="upgrade-icon" aria-hidden="true">
+                  <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <span class="upgrade-tag upgrade-tag--active" data-i18n="tagActive">ACTIVE</span>
+              </div>
+              <h2 class="upgrade-title" data-i18n="item2Title">New Project Showcases</h2>
+              <p class="upgrade-desc" data-i18n="item2Desc">
+                Updating case studies with fresh screenshots, technical highlights, and repository links.
+              </p>
+            </article>
+
+            <!-- Item 3 -->
+            <article class="upgrade-item">
+              <div class="upgrade-item-top">
+                <div class="upgrade-icon" aria-hidden="true">
+                  <i class="fa-solid fa-gauge-high"></i>
+                </div>
+                <span class="upgrade-tag" data-i18n="tagPolishing">POLISHING</span>
+              </div>
+              <h2 class="upgrade-title" data-i18n="item3Title">Performance &amp; Polish</h2>
+              <p class="upgrade-desc" data-i18n="item3Desc">
+                Optimizing assets, accessibility, and overall code quality for a faster experience.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <span>&copy; 2026 Farid · <span class="footer-id">ID: FARID_DEV</span></span>
+    <span data-i18n="footerNote">BACK ONLINE SOON</span>
+  </footer>
+
+  <script>
+    'use strict';
+
+    // ─── THEME TOGGLE (Shared key with main portfolio) ───
+    (function () {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeToggle');
+      const stored = localStorage.getItem('portfolio-theme') || 'dark';
+
+      function applyTheme(theme) {
+        html.setAttribute('data-theme', theme);
+        localStorage.setItem('portfolio-theme', theme);
+        btn.innerHTML = theme === 'dark'
+          ? '<i class="fa-solid fa-moon"></i>'
+          : '<i class="fa-solid fa-sun"></i>';
+        btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+      }
+
+      applyTheme(stored);
+      btn.addEventListener('click', () => {
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+      });
+    })();
+
+    // ─── BILINGUAL SWITCHER (EN / ID) ────────────────────
+    (function () {
+      const translations = {
+        en: {
+          pageTitle: 'Farid — Under Maintenance',
+          badge: 'UNDER MAINTENANCE · UPGRADING',
+          headlineLine1: 'UPGRADING TO',
+          headlineLine2: 'SOMETHING BETTER',
+          subtitle: "My portfolio is currently undergoing maintenance and an upgrade to bring a cleaner design, updated projects, and better performance. Thank you for stopping by — I'll be back online soon.",
+          state: 'IN PROGRESS',
+          progressLabel: 'Building next release...',
+          progressStage: 'UPGRADING',
+          upgradeHeading: "What's Being Upgraded",
+          tagActive: 'ACTIVE',
+          tagPolishing: 'POLISHING',
+          item1Title: 'UI/UX & Visual Refresh',
+          item1Desc: 'Refining layout hierarchy, typography, and smooth motion interactions across devices.',
+          item2Title: 'New Project Showcases',
+          item2Desc: 'Updating case studies with fresh screenshots, technical highlights, and repository links.',
+          item3Title: 'Performance & Polish',
+          item3Desc: 'Optimizing assets, accessibility, and overall code quality for a faster experience.',
+          footerNote: 'BACK ONLINE SOON'
+        },
+        id: {
+          pageTitle: 'Farid — Sedang Dalam Perbaikan',
+          badge: 'SEDANG PERBAIKAN · UPGRADE',
+          headlineLine1: 'SEDANG UPGRADE KE',
+          headlineLine2: 'VERSI LEBIH BAIK',
+          subtitle: 'Portofolio ini sedang dalam tahap perbaikan dan pembaruan untuk menghadirkan tampilan yang lebih rapi, proyek terbaru, serta performa yang lebih baik. Terima kasih sudah mampir — segera kembali online.',
+          state: 'DIPROSES',
+          progressLabel: 'Menyiapkan versi terbaru...',
+          progressStage: 'UPGRADING',
+          upgradeHeading: 'Yang Sedang Diperbarui',
+          tagActive: 'AKTIF',
+          tagPolishing: 'FINISHING',
+          item1Title: 'Pembaruan UI/UX & Visual',
+          item1Desc: 'Menyempurnakan tata letak, tipografi, dan animasi interaksi agar lebih halus di semua perangkat.',
+          item2Title: 'Showcase Proyek Terbaru',
+          item2Desc: 'Memperbarui daftar proyek dengan tangkapan layar baru, detail teknis, dan tautan repositori.',
+          item3Title: 'Optimasi Performa & Kode',
+          item3Desc: 'Mengoptimalkan aset, aksesibilitas, dan kualitas kode agar akses halaman makin cepat.',
+          footerNote: 'SEGERA KEMBALI ONLINE'
+        }
+      };
+
+      const buttons = document.querySelectorAll('.lang-btn');
+      const storedLang = localStorage.getItem('portfolio-lang') || 'en';
+
+      function applyLang(lang) {
+        const dict = translations[lang] || translations.en;
+        document.documentElement.lang = lang;
+        document.title = dict.pageTitle;
+        localStorage.setItem('portfolio-lang', lang);
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key] !== undefined) el.textContent = dict[key];
+        });
+
+        buttons.forEach(btn => {
+          const isActive = btn.getAttribute('data-lang') === lang;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-pressed', String(isActive));
+        });
+      }
+
+      applyLang(storedLang);
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => applyLang(btn.getAttribute('data-lang')));
+      });
+    })();
+
+    // ─── CURSOR SPOTLIGHT ON CARDS (Desktop only) ────────
+    (function () {
+      const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!fine || reduce) return;
+
+      document.querySelectorAll('.upgrade-item').forEach(card => {
+        card.addEventListener('pointermove', e => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+          card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
